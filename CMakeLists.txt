@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(FamiTracker VERSION 0.4.6 LANGUAGES C CXX)
+project(FamiTracker VERSION 0.4.6 LANGUAGES C CXX OBJCXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -106,34 +106,10 @@ target_link_libraries(famitracker_core PUBLIC PkgConfig::SDL3)
 add_executable(famitracker-cli app/cli_main.cpp)
 target_link_libraries(famitracker-cli PRIVATE famitracker_core)
 
-# Dear ImGui (fetched at configure time, SDL3 + SDL_Renderer3 Metal backend)
-include(FetchContent)
-FetchContent_Declare(
-    imgui
-    GIT_REPOSITORY https://github.com/ocornut/imgui.git
-    GIT_TAG v1.92.9b
-    GIT_SHALLOW TRUE
-)
-FetchContent_MakeAvailable(imgui)
-
-add_library(imgui_sdl3 STATIC
-    ${imgui_SOURCE_DIR}/imgui.cpp
-    ${imgui_SOURCE_DIR}/imgui_draw.cpp
-    ${imgui_SOURCE_DIR}/imgui_tables.cpp
-    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
-    ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp
-    ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlrenderer3.cpp
-)
-target_include_directories(imgui_sdl3 PUBLIC
-    ${imgui_SOURCE_DIR}
-    ${imgui_SOURCE_DIR}/backends
-)
-target_link_libraries(imgui_sdl3 PUBLIC PkgConfig::SDL3)
-
-# macOS Desktop App (SDL3 + Dear ImGui)
+# Native macOS Desktop App (Cocoa / AppKit + CoreGraphics)
 if(APPLE)
     add_executable(FamiTracker MACOSX_BUNDLE
-        app/gui_main.cpp
+        app/macos_app.mm
     )
     set_target_properties(FamiTracker PROPERTIES
         MACOSX_BUNDLE_BUNDLE_NAME "FamiTracker"
@@ -142,22 +118,23 @@ if(APPLE)
         MACOSX_BUNDLE_SHORT_VERSION_STRING "0.4.6"
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/platform/macos/Info.plist.in"
     )
-else()
-    add_executable(FamiTracker
-        app/gui_main.cpp
+    target_compile_options(FamiTracker PRIVATE -fobjc-arc)
+    target_link_libraries(FamiTracker PRIVATE
+        famitracker_core
+        "-framework Cocoa"
+        "-framework QuartzCore"
+        "-framework UniformTypeIdentifiers"
     )
-endif()
-
-target_link_libraries(FamiTracker PRIVATE famitracker_core imgui_sdl3)
-target_compile_definitions(FamiTracker PRIVATE
-    FT_DEFAULT_DEMO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/binary/Demo songs"
-)
-
-if(APPLE AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/binary/Demo songs")
-    add_custom_command(TARGET FamiTracker POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${CMAKE_CURRENT_SOURCE_DIR}/binary/Demo songs"
-            "$<TARGET_BUNDLE_CONTENT_DIR:FamiTracker>/Resources/Demo songs"
-        COMMENT "Bundling Demo songs into FamiTracker.app/Contents/Resources"
+    target_compile_definitions(FamiTracker PRIVATE
+        FT_DEFAULT_DEMO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/binary/Demo songs"
     )
+
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/binary/Demo songs")
+        add_custom_command(TARGET FamiTracker POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${CMAKE_CURRENT_SOURCE_DIR}/binary/Demo songs"
+                "$<TARGET_BUNDLE_CONTENT_DIR:FamiTracker>/Resources/Demo songs"
+            COMMENT "Bundling Demo songs into FamiTracker.app/Contents/Resources"
+        )
+    endif()
 endif()

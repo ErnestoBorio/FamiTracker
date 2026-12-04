@@ -1,5 +1,6 @@
 build/
 imgui.ini
 *.DS_Store
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 .idea/

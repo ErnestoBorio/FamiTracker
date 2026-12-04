@@ -31,7 +31,15 @@ typedef unsigned char BYTE;
 typedef unsigned short WORD;
 typedef uint32_t DWORD;
 typedef unsigned int UINT;
+#ifndef OBJC_BOOL_DEFINED
+#if defined(__APPLE__) && defined(__arm64__)
+typedef bool BOOL;
+#elif defined(__APPLE__)
+typedef signed char BOOL;
+#else
 typedef int BOOL;
+#endif
+#endif
 typedef int32_t LONG;
 typedef uint32_t ULONG;
 typedef uint64_t ULONGLONG;

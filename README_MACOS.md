@@ -1,6 +1,6 @@
 # FamiTracker v0.4.6 — macOS Port
 
-Native macOS (Apple Silicon & Intel) port of **FamiTracker v0.4.6**, running the original C++ NES/Famicom sound emulation engine, module loader, and 6502 NSF/NES compiler on macOS with an **SDL3 + Dear ImGui** desktop app and a **CLI player/exporter**.
+Native macOS (Apple Silicon & Intel) port of **FamiTracker v0.4.6**, running the original C++ NES/Famicom sound emulation engine, module loader, and 6502 NSF/NES compiler with a **native Cocoa / AppKit macOS GUI** and a **CLI player/exporter**.
 
 ## Features
 
@@ -9,23 +9,21 @@ Native macOS (Apple Silicon & Intel) port of **FamiTracker v0.4.6**, running the
   - Expansion chips: **Konami VRC6**, **Konami VRC7**, **Nintendo FDS**, **Nintendo MMC5**, **Namco N163**, **Sunsoft 5B**
   - Authentic `Blip_Buffer` band-limited synthesis, resampler, and mixer filters
   - Real-time macOS audio playback via SDL3 Audio (CoreAudio backend)
-- **Desktop App (`FamiTracker.app`)**:
-  - Open `.ftm` modules via native macOS file picker (`Cmd+O`), drag-and-drop, or the bundled Demo Songs browser
+- **Native macOS Desktop App (`FamiTracker.app`)**:
+  - Native macOS menu bar, unified `NSToolbar` with SF Symbols, `NSOpenPanel` / `NSSavePanel`, drag-and-drop `.ftm` loading, and bundled Demo Songs browser
+  - Native 3-pane `NSSplitView`: Frame Order sidebar, CoreGraphics Retina Pattern Viewer with authentic color schemes (`Default`, `Monochrome`, `Renoise`), live channel VU meters, left-click Mute / right-click Solo
   - Transport controls: Play / Stop (`Space`), Play from Start (`Return`), Repeat Pattern (`Shift+Return`), Play from Cursor (double-click row/frame), multi-track selector
-  - Live synced Pattern Viewer with authentic color schemes (`Default`, `Monochrome`, `Renoise`), row highlights, per-channel live VU meters, and one-click Mute (left-click) / Solo (right-click)
-  - Frame Order list, Instrument inspector (sequences, FDS/N163 waveforms, VRC7 patches), and DPCM Sample preview
-  - Real-time Audio Visualizer (click to toggle Oscilloscope / FFT Spectrum)
-  - Live audio filter & volume controls (Bass HP, Treble LP, Treble damping, Mix volume)
-  - Export modal (`Cmd+E`) for **WAV**, **NSF**, **NES**, **PRG**, **BIN + DMC**, **ASM**, and **TXT**
+  - Tabbed Inspector: Instruments (CoreGraphics sequence & FDS/N163 waveform plots), DPCM Samples (with live preview), and Audio/Info (live filter/volume sliders & song comments)
+  - Real-time CoreGraphics Audio Visualizer in the toolbar (click to toggle Oscilloscope / FFT Spectrum)
+  - Native Export Sheet (`Cmd+E`) for **WAV** (with live progress bar), **NSF**, **NES**, **PRG**, **BIN + DMC**, **ASM**, and **TXT**
 - **Command-Line Tool (`famitracker-cli`)**:
   - Inspect, play, and batch-export `.ftm` modules from the terminal
 
 ## Build Requirements
 
-- macOS with Xcode Command Line Tools (`clang++`)
+- macOS 12+ with Xcode Command Line Tools (`clang++`)
 - CMake 3.20+
-- `pkg-config` and `sdl3` (e.g. `brew install cmake pkg-config sdl3`)
-- Dear ImGui (`v1.92.9b`) is fetched automatically by CMake `FetchContent`.
+- `pkg-config` and `sdl3` (`brew install cmake pkg-config sdl3`)
 
 ## Building
 
@@ -64,4 +62,4 @@ open build/FamiTracker.app
 
 - `Source/` — Upstream FamiTracker v0.4.6 C++ engine with minimal `#ifndef _WIN32` guards and C++17 / 64-bit LP64 portability fixes.
 - `platform/macos/` — Lightweight MFC/Win32 core compatibility shim (`mfc_compat.*`), POSIX `CWaveFile`, SDL3 Audio `CDSound`/`CDSoundChannel`, and `FamiTrackerHost` engine controller.
-- `app/` — `gui_main.cpp` (SDL3 + Dear ImGui desktop app) and `cli_main.cpp` (CLI player & exporter).
+- `app/` — `macos_app.mm` (native Cocoa / AppKit + CoreGraphics macOS app) and `cli_main.cpp` (CLI player & exporter).
