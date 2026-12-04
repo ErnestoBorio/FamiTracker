@@ -20,6 +20,9 @@
 
 #pragma once
 
+#ifndef _WIN32
+#include "PlatformHost.h"
+#else
 
 // CMainFrame, the main window class
 
@@ -339,3 +342,4 @@ public:
 int  SX(int pt);
 int  SY(int pt);
 void ScaleMouse(CPoint &pt);
+#endif // _WIN32

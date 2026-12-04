@@ -28,7 +28,11 @@
 #include <vector>
 #include <cstddef>
 //------------------------------------------------------------------------
+#ifdef _WIN32
 #include <xutility>
+#else
+#include <algorithm>
+#endif
 
 namespace jarh
 {

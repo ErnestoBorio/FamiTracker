@@ -24,6 +24,10 @@
 
 #pragma once
 
+#ifndef _WIN32
+#include "mfc_compat.h"
+#else
+
 #define _CRTDBG_MAPALLOC
 #define NOMINMAX
 
@@ -85,3 +89,4 @@
 	}	\
 
 #define new DEBUG_NEW
+#endif // _WIN32

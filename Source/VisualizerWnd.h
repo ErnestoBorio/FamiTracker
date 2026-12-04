@@ -20,6 +20,9 @@
 
 #pragma once
 
+#ifndef _WIN32
+#include "PlatformHost.h"
+#else
 
 // Visualizer classes
 
@@ -106,3 +109,4 @@ protected:
 	afx_msg void OnRButtonUp(UINT nFlags, CPoint point);
 	afx_msg void OnDestroy();
 };
+#endif // _WIN32

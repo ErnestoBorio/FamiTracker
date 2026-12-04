@@ -51,7 +51,7 @@ enum {
 };
 
 // Player modes
-enum play_mode_t {
+enum play_mode_t : int {
 	MODE_PLAY,				// Play from top of pattern
 	MODE_PLAY_START,		// Play from start of song
 	MODE_PLAY_REPEAT,		// Play and repeat
@@ -66,7 +66,7 @@ enum render_end_t {
 
 struct stChanNote;
 
-enum note_prio_t;
+enum note_prio_t : int;
 
 class CChannelHandler;
 class CFamiTrackerView;

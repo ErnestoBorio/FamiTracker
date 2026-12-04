@@ -74,7 +74,7 @@ class CCustomExporters;
 
 class CMutex;
 
-enum play_mode_t;	// Defined in soundgen.h
+enum play_mode_t : int;	// Defined in soundgen.h
 
 // CFamiTrackerApp:
 // See FamiTracker.cpp for the implementation of this class

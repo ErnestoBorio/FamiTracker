@@ -1618,8 +1618,12 @@ BOOL CSoundGen::OnIdle(LONG lCount)
 	if (CWinThread::OnIdle(lCount))
 		return TRUE;
 
-	if (!m_pDocument || !m_pDSoundChannel || !m_pDocument->IsFileLoaded())
+	if (!m_pDocument || !m_pDSoundChannel || !m_pDocument->IsFileLoaded()) {
+#ifndef _WIN32
+		Sleep(5);
+#endif
 		return TRUE;
+	}
 
 	++m_iFrameCounter;
 

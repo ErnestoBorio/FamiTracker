@@ -20,6 +20,10 @@
 
 #pragma once
 
+#ifndef _WIN32
+#include "PlatformHost.h"
+#else
+
 #include <mmsystem.h>
 #include <afxmt.h>
 
@@ -111,3 +115,4 @@ private:
 	// Thread sync
 	CCriticalSection m_csQueue;
 };
+#endif // _WIN32

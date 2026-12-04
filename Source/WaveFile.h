@@ -20,6 +20,26 @@
 
 #pragma once
 
+#ifndef _WIN32
+
+#include <cstdio>
+#include <cstdint>
+
+class CWaveFile
+{
+	public:
+		CWaveFile();
+		~CWaveFile();
+		bool	OpenFile(LPTSTR Filename, int SampleRate, int SampleSize, int Channels);
+		void	CloseFile();
+		void	WriteWave(char *Data, int Size);
+
+	private:
+		FILE		*m_pFile;
+		uint32_t	m_iDataSize;
+};
+
+#else
 
 #include <mmsystem.h>
 
@@ -37,4 +57,5 @@ class CWaveFile
 		HMMIO			hmmioOut;
 
 };
+#endif // _WIN32
 

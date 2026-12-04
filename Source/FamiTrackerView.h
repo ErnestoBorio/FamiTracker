@@ -20,6 +20,9 @@
 
 #pragma once
 
+#ifndef _WIN32
+#include "PlatformHost.h"
+#else
 
 // CFamiTrackerView, the document view class
 
@@ -405,4 +408,5 @@ public:
 inline CFamiTrackerDoc* CFamiTrackerView::GetDocument() const
    { return reinterpret_cast<CFamiTrackerDoc*>(m_pDocument); }
 #endif
+#endif // _WIN32
 

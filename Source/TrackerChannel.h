@@ -25,7 +25,7 @@
 
 #include <afxmt.h>	// For CMutex
 
-enum note_prio_t {
+enum note_prio_t : int {
 	NOTE_PRIO_0, 
 	NOTE_PRIO_1, 
 	NOTE_PRIO_2

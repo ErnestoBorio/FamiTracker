@@ -21,6 +21,99 @@
 #ifndef DSOUND_H
 #define DSOUND_H
 
+#ifndef _WIN32
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+// Return values from WaitForSyncEvent()
+enum buffer_event_t {
+	BUFFER_NONE = 0,
+	BUFFER_CUSTOM_EVENT = 1,
+	BUFFER_TIMEOUT,
+	BUFFER_IN_SYNC,
+	BUFFER_OUT_OF_SYNC
+};
+
+void DirectSoundSetHeadlessMode(bool headless);
+bool DirectSoundIsHeadlessMode();
+
+struct SDLChannelImpl;
+
+class CDSoundChannel
+{
+	friend class CDSound;
+
+public:
+	CDSoundChannel();
+	~CDSoundChannel();
+
+	bool Play() const;
+	bool Stop() const;
+	bool IsPlaying() const;
+	bool ClearBuffer();
+	bool WriteBuffer(char *pBuffer, unsigned int Samples);
+
+	buffer_event_t WaitForSyncEvent(DWORD dwTimeout) const;
+
+	int GetBlockSize() const	{ return m_iBlockSize; }
+	int GetBlockSamples() const	{ return m_iBlockSize >> ((m_iSampleSize >> 3) - 1); }
+	int GetBlocks() const		{ return m_iBlocks; }
+	int GetBufferLength() const	{ return m_iBufferLength; }
+	int GetSampleSize() const	{ return m_iSampleSize; }
+	int GetSampleRate() const	{ return m_iSampleRate; }
+	int GetChannels() const		{ return m_iChannels; }
+
+private:
+	struct SDLChannelImpl *m_pImpl;
+	HANDLE			m_hNotification;
+	unsigned int	m_iSampleSize;
+	unsigned int	m_iSampleRate;
+	unsigned int	m_iChannels;
+	unsigned int	m_iBufferLength;
+	unsigned int	m_iSoundBufferSize;
+	unsigned int	m_iBlocks;
+	unsigned int	m_iBlockSize;
+};
+
+class CDSound
+{
+public:
+	CDSound(HWND hWnd, HANDLE hNotification);
+	~CDSound();
+
+	bool			SetupDevice(int iDevice);
+	void			CloseDevice();
+
+	CDSoundChannel	*OpenChannel(int SampleRate, int SampleSize, int Channels, int BufferLength, int Blocks);
+	void			CloseChannel(CDSoundChannel *pChannel);
+
+	int				CalculateBufferLength(int BufferLen, int Samplerate, int Samplesize, int Channels) const;
+
+	void			EnumerateDevices();
+	void			ClearEnumeration();
+	unsigned int	GetDeviceCount() const;
+	LPCTSTR			GetDeviceName(unsigned int iDevice) const;
+	int				MatchDeviceID(LPCTSTR Name) const;
+
+public:
+	static const unsigned int MAX_DEVICES = 256;
+	static const unsigned int MAX_BLOCKS = 16;
+	static const unsigned int MAX_SAMPLE_RATE = 96000;
+	static const unsigned int MAX_BUFFER_LENGTH = 10000;
+
+private:
+	HWND			m_hWndTarget;
+	HANDLE			m_hNotificationHandle;
+	unsigned int	m_iSelectedDevice;
+	bool			m_bSDLInitialized;
+	std::vector<std::string> m_devices;
+	std::vector<uint32_t> m_deviceIds;
+};
+
+#else
+
 #include <windows.h>
 #include <mmsystem.h>
 #include <dsound.h>
@@ -128,5 +221,7 @@ private:
 	LPCTSTR			m_pcDevice[MAX_DEVICES];
 	GUID			*m_pGUIDs[MAX_DEVICES];
 };
+
+#endif // _WIN32
 
 #endif /* DSOUND_H */

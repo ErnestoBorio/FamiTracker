@@ -334,7 +334,8 @@ private:
 template <class T>
 class CInstrumentContainer {
 public:
-	CInstrumentContainer(CFamiTrackerDoc *pDoc, int Index) {
+	template <class DocT>
+	CInstrumentContainer(DocT *pDoc, int Index) {
 		ASSERT(Index < MAX_INSTRUMENTS);
 		m_pInstrument = pDoc->GetInstrument(Index);
 	}
